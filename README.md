@@ -10,7 +10,6 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Groq AI](https://img.shields.io/badge/Groq-GPT_OSS_120B-FC4C01?style=flat-square)](https://groq.com)
-[![License: MIT](https://img.shields.io/badge/License-MIT-black?style=flat-square)](./LICENSE)
 
 </div>
 
@@ -192,4 +191,3 @@ bop/
 ## Credits & License
 
 - UI design system, interactive 3D folders, GooeyNav, WebGL FluidOrb, and tactile motion patterns inspired by [Rare UI](https://www.rareui.com).
-- Released under the **MIT License**.
