@@ -11,6 +11,7 @@ import { FavoritesPage } from "./pages/FavoritesPage";
 import { HomePage } from "./pages/HomePage";
 import { RecentPage } from "./pages/RecentPage";
 import { ToolPage } from "./pages/ToolPage";
+import { startAnimatedFavicon } from "./lib/favicon";
 import { useCatalogStore } from "./stores/useCatalogStore";
 
 const ScrollToTop: React.FC = () => {
@@ -26,6 +27,7 @@ export default function App() {
   useEffect(() => {
     hydrate();
   }, [hydrate]);
+  useEffect(() => startAnimatedFavicon(), []);
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
