@@ -1,9 +1,8 @@
 /**
- * Smoothly animated Canvas favicon rendering BOP's RareUI #FC4C01 5-petal
- * emblem rotating inside a matte #121212 squircle tile.
+ * Smoothly animated Canvas favicon rendering BOP's geometric "b." monogram
+ * on a matte #121212 squircle tile with a softly bouncing, glowing #FC4C01 dot.
  *
- * Automatically pauses when the browser tab is hidden or when
- * `prefers-reduced-motion: reduce` is enabled.
+ * Automatically pauses when the tab is hidden or `prefers-reduced-motion` is on.
  */
 
 export function startAnimatedFavicon(): () => void {
@@ -27,7 +26,7 @@ export function startAnimatedFavicon(): () => void {
   link.type = "image/png";
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let angle = 0;
+  let phase = 0;
   let timer: number | null = null;
 
   const drawRoundedRect = (
@@ -60,42 +59,43 @@ export function startAnimatedFavicon(): () => void {
     ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
     ctx.stroke();
 
-    // Subtle breathing warm glow behind petals
-    const pulse = 0.88 + 0.12 * Math.sin(angle * 2);
-    const glow = ctx.createRadialGradient(32, 32, 4, 32, 32, 24);
-    glow.addColorStop(0, `rgba(252, 76, 1, ${0.42 * pulse})`);
+    // Gentle bounce & glow pulse on the orange "."
+    const bounce = Math.sin(phase) * 3.0;
+    const pulse = 0.78 + 0.22 * Math.sin(phase);
+    const dotX = 48.5;
+    const dotY = 46.5 - Math.abs(bounce);
+
+    // Soft orange aura around the dot
+    const glow = ctx.createRadialGradient(dotX, dotY, 2, dotX, dotY, 15);
+    glow.addColorStop(0, `rgba(252, 76, 1, ${0.65 * pulse})`);
     glow.addColorStop(1, "rgba(252, 76, 1, 0)");
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(32, 32, 24, 0, Math.PI * 2);
+    ctx.arc(dotX, dotY, 15, 0, Math.PI * 2);
     ctx.fill();
 
-    // Rotating 5-petal RareUI mark
-    ctx.save();
-    ctx.translate(32, 32);
-    ctx.rotate(angle);
-    ctx.fillStyle = "#FC4C01";
+    // Crisp geometric white "b"
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = '800 44px "Plus Jakarta Sans", "Inter", system-ui, sans-serif';
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText("b", 13, 49);
 
-    for (let i = 0; i < 5; i++) {
-      ctx.save();
-      ctx.rotate((i * Math.PI * 2) / 5);
-      ctx.beginPath();
-      ctx.ellipse(0, -11.5, 5.4, 8.8, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // Center core
+    // Signature #FC4C01 dot
     ctx.beginPath();
-    ctx.arc(0, 0, 4.4, 0, Math.PI * 2);
-    ctx.fillStyle = "#FF7A3D";
+    ctx.arc(dotX, dotY, 5.2, 0, Math.PI * 2);
+    ctx.fillStyle = "#FC4C01";
     ctx.fill();
-    ctx.restore();
+
+    // Tiny specular highlight on dot
+    ctx.beginPath();
+    ctx.arc(dotX - 1.5, dotY - 1.5, 1.4, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+    ctx.fill();
 
     link!.href = canvas.toDataURL("image/png");
   };
 
-  // Render immediately
   renderFrame();
   if (reduced) {
     return () => {};
@@ -103,12 +103,12 @@ export function startAnimatedFavicon(): () => void {
 
   const tick = () => {
     if (!document.hidden) {
-      angle = (angle + 0.085) % (Math.PI * 2);
+      phase = (phase + 0.16) % (Math.PI * 2);
       renderFrame();
     }
   };
 
-  timer = window.setInterval(tick, 80); // ~12.5 FPS: ultra-smooth rotation, negligible CPU
+  timer = window.setInterval(tick, 80);
 
   const onVisibility = () => {
     if (!document.hidden) renderFrame();
