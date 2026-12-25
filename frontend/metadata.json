@@ -1,0 +1,11 @@
+{
+  "name": "bop. — The internet's little toolbox",
+  "description": "Free, open-source, privacy-first digital utility platform. PDF, image, developer, text, calculator, QR, design, and AI tools in one calm, fast workspace.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,18 @@
+services:
+  bop-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env.example
+    environment:
+      BOP_ENV: development
+      BOP_TEMP_STORAGE_DIR: /tmp/bop_ephemeral_storage
+    read_only: true
+    tmpfs:
+      - /tmp/bop_ephemeral_storage:size=512M,mode=1700
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
