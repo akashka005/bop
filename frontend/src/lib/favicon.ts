@@ -1,8 +1,8 @@
 /**
- * Smoothly animated Canvas favicon rendering BOP's geometric "b." monogram
- * on a matte #121212 squircle tile with a softly bouncing, glowing #FC4C01 dot.
- *
- * Automatically pauses when the tab is hidden or `prefers-reduced-motion` is on.
+ * High-contrast, unmistakably visible animated Canvas favicon for BOP ("b.").
+ * Features a rotating #FC4C01 glowing border sweep around the #121212 squircle
+ * and a rhythmic pulsing vermilion dot so the animation reads crisply even at
+ * 16x16 browser tab scale.
  */
 
 export function startAnimatedFavicon(): () => void {
@@ -17,16 +17,15 @@ export function startAnimatedFavicon(): () => void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
 
-  let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-  if (!link) {
-    link = document.createElement("link");
-    link.rel = "icon";
-    document.head.appendChild(link);
-  }
+  // Replace any existing static SVG icon links so Chromium never caches the old icon
+  document.querySelectorAll('link[rel*="icon"]').forEach((el) => el.remove());
+  const link = document.createElement("link");
+  link.rel = "icon";
   link.type = "image/png";
+  document.head.appendChild(link);
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let phase = 0;
+  let angle = 0;
   let timer: number | null = null;
 
   const drawRoundedRect = (
@@ -49,51 +48,57 @@ export function startAnimatedFavicon(): () => void {
   const renderFrame = () => {
     ctx.clearRect(0, 0, size, size);
 
-    // Matte #121212 squircle tile
-    drawRoundedRect(ctx, 2, 2, size - 4, size - 4, 16);
+    // 1. Matte #121212 squircle background
+    drawRoundedRect(ctx, 3, 3, size - 6, size - 6, 16);
     ctx.fillStyle = "#121212";
     ctx.fill();
 
-    // Subtle metallic bevel rim
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+    // 2. Rotating #FC4C01 glowing perimeter sweep (clearly visible at 16x16!)
+    ctx.save();
+    drawRoundedRect(ctx, 3, 3, size - 6, size - 6, 16);
+    ctx.clip();
+
+    const gradX = 32 + Math.cos(angle) * 32;
+    const gradY = 32 + Math.sin(angle) * 32;
+    const sweep = ctx.createRadialGradient(gradX, gradY, 2, gradX, gradY, 46);
+    sweep.addColorStop(0, "#FC4C01");
+    sweep.addColorStop(0.45, "rgba(252, 76, 1, 0.45)");
+    sweep.addColorStop(1, "rgba(252, 76, 1, 0.04)");
+
+    drawRoundedRect(ctx, 3, 3, size - 6, size - 6, 16);
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = sweep;
     ctx.stroke();
+    ctx.restore();
 
-    // Gentle bounce & glow pulse on the orange "."
-    const bounce = Math.sin(phase) * 3.0;
-    const pulse = 0.78 + 0.22 * Math.sin(phase);
-    const dotX = 48.5;
-    const dotY = 46.5 - Math.abs(bounce);
+    // 3. Crisp bold white "b"
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = '800 42px "Plus Jakarta Sans", "Inter", system-ui, sans-serif';
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText("b", 12, 48);
 
-    // Soft orange aura around the dot
-    const glow = ctx.createRadialGradient(dotX, dotY, 2, dotX, dotY, 15);
-    glow.addColorStop(0, `rgba(252, 76, 1, ${0.65 * pulse})`);
+    // 4. Rhythmic pulsing & bouncing #FC4C01 dot
+    const wave = (Math.sin(angle * 2) + 1) / 2; // 0..1
+    const dotX = 48;
+    const dotY = 46 - wave * 10; // 10px travel = clearly visible even at 16x16!
+    const dotR = 5.5 + wave * 3.0;
+
+    // Bright orange bloom behind dot
+    const glow = ctx.createRadialGradient(dotX, dotY, 1, dotX, dotY, 18);
+    glow.addColorStop(0, `rgba(252, 76, 1, ${0.85})`);
     glow.addColorStop(1, "rgba(252, 76, 1, 0)");
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(dotX, dotY, 15, 0, Math.PI * 2);
+    ctx.arc(dotX, dotY, 18, 0, Math.PI * 2);
     ctx.fill();
 
-    // Crisp geometric white "b"
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = '800 44px "Plus Jakarta Sans", "Inter", system-ui, sans-serif';
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillText("b", 13, 49);
-
-    // Signature #FC4C01 dot
     ctx.beginPath();
-    ctx.arc(dotX, dotY, 5.2, 0, Math.PI * 2);
-    ctx.fillStyle = "#FC4C01";
+    ctx.arc(dotX, dotY, dotR, 0, Math.PI * 2);
+    ctx.fillStyle = wave > 0.6 ? "#FF6A2B" : "#FC4C01";
     ctx.fill();
 
-    // Tiny specular highlight on dot
-    ctx.beginPath();
-    ctx.arc(dotX - 1.5, dotY - 1.5, 1.4, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
-    ctx.fill();
-
-    link!.href = canvas.toDataURL("image/png");
+    link.href = canvas.toDataURL("image/png");
   };
 
   renderFrame();
@@ -101,14 +106,12 @@ export function startAnimatedFavicon(): () => void {
     return () => {};
   }
 
-  const tick = () => {
+  timer = window.setInterval(() => {
     if (!document.hidden) {
-      phase = (phase + 0.16) % (Math.PI * 2);
+      angle = (angle + 0.22) % (Math.PI * 2);
       renderFrame();
     }
-  };
-
-  timer = window.setInterval(tick, 80);
+  }, 65); // ~15 FPS smooth animation
 
   const onVisibility = () => {
     if (!document.hidden) renderFrame();
