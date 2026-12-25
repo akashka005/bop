@@ -6,7 +6,6 @@ build-backend = "hatchling.build"
 name = "bop-api"
 version = "1.0.0"
 description = "BOP — The Everything Utility Platform. Privacy-first, local-first utility backend built with FastAPI."
-readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
 dependencies = [
